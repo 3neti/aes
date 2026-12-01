@@ -131,6 +131,7 @@ const ballotCandidateCount = computed(() =>
         0,
     ),
 );
+const compactColumns = ref(false);
 const hasBallotChoices = computed(
     () => props.ballot.contests.length > 0 && ballotCandidateCount.value > 0,
 );
@@ -343,7 +344,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <main class="min-h-screen bg-stone-100 text-stone-950">
+    <main class="min-h-screen overflow-x-hidden bg-stone-100 text-stone-950">
         <ReviewStationBar />
         <header class="border-b-4 border-blue-800 bg-white">
             <div class="mx-auto max-w-5xl px-4 py-4 sm:px-6">
@@ -410,9 +411,9 @@ onUnmounted(() => {
                         No candidate choices are available on this tablet.
                     </h2>
                     <p class="mt-2 text-sm font-semibold">
-                        Return to the precinct lobby or ask the Election
-                        Officer to reset the demo room before continuing. The
-                        app will not let a blank ballot proceed silently.
+                        Return to the precinct lobby or ask the Election Officer
+                        to reset the demo room before continuing. The app will
+                        not let a blank ballot proceed silently.
                     </p>
                 </section>
 
@@ -452,12 +453,43 @@ onUnmounted(() => {
                     </div>
                 </section>
 
+                <section
+                    v-if="hasBallotChoices"
+                    class="flex flex-wrap items-center justify-between gap-3 border border-stone-300 bg-white p-4"
+                    aria-label="Ballot layout"
+                >
+                    <div>
+                        <p class="font-bold">Candidate layout</p>
+                        <p class="text-sm text-stone-600">
+                            {{
+                                compactColumns
+                                    ? 'Compact columns are active.'
+                                    : 'Single-column view is active for easier reading.'
+                            }}
+                        </p>
+                    </div>
+                    <button
+                        class="min-h-11 border-2 border-blue-800 bg-white px-4 font-bold text-blue-800"
+                        type="button"
+                        :aria-pressed="compactColumns"
+                        data-testid="toggle-compact-columns"
+                        @click="compactColumns = !compactColumns"
+                    >
+                        {{
+                            compactColumns
+                                ? 'Use single-column view'
+                                : 'Use compact columns'
+                        }}
+                    </button>
+                </section>
+
                 <TouchGuidedBallot
                     v-if="
                         hasBallotChoices &&
                         resolvedBallotUiProfile === 'touch_guided'
                     "
                     :active-letters="activeLetters"
+                    :compact-columns="compactColumns"
                     :contest-navigation="contestNavigation"
                     :contests="ballot.contests"
                     :review-emphasized="
@@ -473,6 +505,7 @@ onUnmounted(() => {
                 <PaperFacsimileBallot
                     v-else-if="hasBallotChoices"
                     :active-letters="activeLetters"
+                    :compact-columns="compactColumns"
                     :contest-navigation="contestNavigation"
                     :contests="ballot.contests"
                     :review-emphasized="
