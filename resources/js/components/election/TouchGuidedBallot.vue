@@ -23,6 +23,7 @@ const props = defineProps<{
     activeLetters: Record<string, string>;
     reviewSummary: string;
     reviewEmphasized: boolean;
+    compactColumns: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -85,7 +86,11 @@ function isAtLimit(contest: Contest): boolean {
             @jump="emit('jumpToLetter', contest, $event)"
         />
 
-        <div class="mt-4 grid gap-3 lg:grid-cols-2">
+        <div
+            class="mt-4 grid grid-cols-1 gap-3"
+            :class="compactColumns ? 'lg:grid-cols-2' : ''"
+            :data-testid="`candidate-grid-${contest.id}`"
+        >
             <button
                 v-for="candidate in contest.candidates"
                 :id="candidateAnchor(contest.id, candidate.id)"
@@ -118,9 +123,10 @@ function isAtLimit(contest: Contest): boolean {
                     }}
                 </span>
                 <span class="min-w-0">
-                    <strong class="block text-base leading-snug sm:text-lg">{{
-                        candidate.name
-                    }}</strong>
+                    <strong
+                        class="block text-xl leading-snug font-black sm:text-2xl"
+                        >{{ candidate.name }}</strong
+                    >
                     <span class="block text-sm text-stone-600">{{
                         candidate.political_party ||
                         'Independent / no party listed'

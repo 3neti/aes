@@ -9,9 +9,9 @@ import {
     ref,
     watch,
 } from 'vue';
+import EmlValidationPanel from '@/components/election/EmlValidationPanel.vue';
 import ScanLedger from '@/components/election/ScanLedger.vue';
 import TallyBoard from '@/components/election/TallyBoard.vue';
-import EmlValidationPanel from '@/components/election/EmlValidationPanel.vue';
 import { parseElectionReturnEnvelopeMetadata } from '@/components/election/truthQr';
 
 type Tally = Record<string, Record<string, number>>;
@@ -886,7 +886,7 @@ onBeforeUnmount(() => {
                         #default="{ errors, processing }"
                     >
                         <label class="grid gap-1.5 text-xs font-bold">
-                            Ballot QR payloads per ER
+                            QR segments per ER
                             <input
                                 class="min-h-10 border border-stone-300 bg-white px-3 text-base font-bold"
                                 name="ballot_count"
@@ -1273,8 +1273,9 @@ onBeforeUnmount(() => {
                         Canvass EML exports
                     </h2>
                     <p class="mt-1 text-sm text-stone-700">
-                        Generated from the election returns accepted by this scanner
-                        station. These exports do not alter the live canvass.
+                        Generated from the election returns accepted by this
+                        scanner station. These exports do not alter the live
+                        canvass.
                     </p>
                     <div class="mt-3 grid gap-3 sm:grid-cols-2">
                         <a

@@ -28,6 +28,7 @@ const props = defineProps<{
     selectionTarget: SelectionTarget;
     profile?: string;
     maxColumns?: number;
+    compactColumns: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -81,6 +82,10 @@ function candidateColumns(contest: Contest): Candidate[][] {
 }
 
 function contestColumnCount(contest: Contest): number {
+    if (!props.compactColumns) {
+        return 1;
+    }
+
     const maximumColumns = Math.min(4, Math.max(1, props.maxColumns ?? 4));
 
     if (contest.candidates.length >= 40) {
@@ -230,9 +235,7 @@ function markerLabel(contest: Contest, candidate: Candidate): string {
                     </p>
                 </div>
                 <div>
-                    <p
-                        class="text-center text-sm font-black tracking-widest"
-                    >
+                    <p class="text-center text-sm font-black tracking-widest">
                         {{
                             isComelecFacsimile()
                                 ? 'Ballot marking facsimile'
@@ -277,7 +280,10 @@ function markerLabel(contest: Contest, candidate: Candidate): string {
             <p>Review selections before printing the paper ballot.</p>
         </div>
 
-        <div class="relative mt-4 space-y-3" :class="isComelecFacsimile() ? 'px-4' : ''">
+        <div
+            class="relative mt-4 space-y-3"
+            :class="isComelecFacsimile() ? 'px-4' : ''"
+        >
             <section
                 v-for="(contest, contestIndex) in contests"
                 :id="contestAnchor(contest.id)"
@@ -325,7 +331,10 @@ function markerLabel(contest: Contest, candidate: Candidate): string {
                     </p>
                 </div>
 
-                <div class="px-3" :class="isComelecFacsimile() ? 'print:hidden' : ''">
+                <div
+                    class="px-3"
+                    :class="isComelecFacsimile() ? 'print:hidden' : ''"
+                >
                     <BallotAlphabetNavigation
                         :active-letter="activeLetters[contest.id]"
                         :label="letterNavigationLabel(contest)"
@@ -334,7 +343,11 @@ function markerLabel(contest: Contest, candidate: Candidate): string {
                     />
                 </div>
 
-                <div class="grid" :class="contestColumnGridClass(contest)">
+                <div
+                    class="grid"
+                    :class="contestColumnGridClass(contest)"
+                    :data-testid="`candidate-grid-${contest.id}`"
+                >
                     <div
                         v-for="(column, columnIndex) in candidateColumns(
                             contest,
@@ -378,7 +391,7 @@ function markerLabel(contest: Contest, candidate: Candidate): string {
                                     v-if="
                                         selectionTarget === 'circle_with_label'
                                     "
-                                        class="col-span-2 grid h-full min-h-11 grid-cols-[34px_30px] items-center disabled:cursor-not-allowed disabled:opacity-45"
+                                    class="col-span-2 grid h-full min-h-11 grid-cols-[34px_30px] items-center disabled:cursor-not-allowed disabled:opacity-45"
                                     :aria-label="
                                         markerLabel(contest, candidate)
                                     "
@@ -452,17 +465,14 @@ function markerLabel(contest: Contest, candidate: Candidate): string {
                                 </template>
                                 <span class="min-w-0 px-2 py-1.5">
                                     <strong
-                                        class="block truncate leading-tight font-black uppercase"
-                                        :class="isComelecFacsimile() ? 'text-[10px]' : 'text-[12px]'"
+                                        class="block text-xl leading-snug font-black break-words uppercase sm:text-2xl"
                                     >
                                         {{ candidate.name }}
                                     </strong>
                                     <span
                                         v-if="candidate.political_party"
-                                        class="block truncate text-[10px] font-semibold text-stone-600"
-                                        >{{
-                                            candidate.political_party
-                                        }}</span
+                                        class="block text-sm font-semibold break-words text-stone-600"
+                                        >{{ candidate.political_party }}</span
                                     >
                                 </span>
                             </div>
